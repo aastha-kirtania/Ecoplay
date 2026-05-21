@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h2 style="color: var(--primary); margin-bottom: 1rem;">Submit Proof: {{ challenge.title }}</h2>
+    <p style="color: var(--text-dim); margin-bottom: 1.5rem;">{{ challenge.description }}</p>
+    
+    <div class="badge" style="margin-bottom: 2rem;">Reward: {{ challenge.points_reward }} pts</div>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label for="proof_text">Describe what you did:</label>
+        <textarea name="proof_text" id="proof_text" rows="4" placeholder="E.g., I collected 3 bags of plastic waste from the local park..." required></textarea>
+        
+        <label for="proof_image">Upload a Photo (Optional but recommended):</label>
+        <input type="file" name="proof_image" id="proof_image" accept="image/*" style="padding: 0.5rem; background: transparent; border: none;">
+        
+        <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">Submit for Review</button>
+    </form>
+</div>
+{% endblock %}

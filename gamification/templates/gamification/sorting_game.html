@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; text-align: center;">
+    <h2 style="color: var(--primary); margin-bottom: 1rem;">Waste Sorter Pro</h2>
+    <p style="color: var(--text-dim); margin-bottom: 2rem;">Click the correct bin that matches the item shown. Get 5 correct to win 20 points!</p>
+    
+    <div class="card" id="game-container" style="min-height: 400px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative;">
+        
+        <div id="score-display" style="position: absolute; top: 1rem; right: 1rem; font-size: 1.2rem; font-weight: bold; color: var(--accent);">Score: 0 / 5</div>
+        
+        <div id="item-display" style="font-size: 5rem; margin-bottom: 2rem; transition: transform 0.2s;">
+            <!-- Emoji will appear here -->
+        </div>
+        <div id="item-name" style="font-size: 1.5rem; font-weight: 600; margin-bottom: 3rem; color: var(--text-light);">
+            Press Start Below
+        </div>
+        
+        <div id="bins" style="display: none; gap: 2rem; justify-content: center; width: 100%;">
+            <button class="bin-btn" data-type="compost" style="background: #8B4513; color: white; padding: 1.5rem; border-radius: 12px; border: none; font-size: 1.2rem; cursor: pointer; flex: 1;">🥉 Compost</button>
+            <button class="bin-btn" data-type="recycle" style="background: #3b82f6; color: white; padding: 1.5rem; border-radius: 12px; border: none; font-size: 1.2rem; cursor: pointer; flex: 1;">♻️ Recycle</button>
+            <button class="bin-btn" data-type="trash" style="background: #475569; color: white; padding: 1.5rem; border-radius: 12px; border: none; font-size: 1.2rem; cursor: pointer; flex: 1;">🗑️ Trash</button>
+        </div>
+        
+        <button id="start-btn" class="btn" style="font-size: 1.5rem; padding: 1rem 3rem;">Start Game</button>
+        
+        <!-- Hidden link to claim score -->
+        <a id="reward-link" href="{% url 'sorting_game_reward' %}" class="btn" style="display: none; background: var(--accent); color: white; font-size: 1.5rem; padding: 1rem 3rem; margin-top: 2rem; position: relative; z-index: 100;">Claim 20 Points!</a>
+    </div>
+</div>
+
+<script>
+    const items = [
+        { emoji: '🍎', name: 'Apple Core', type: 'compost' },
+        { emoji: '📰', name: 'Old Newspaper', type: 'recycle' },
+        { emoji: '🥡', name: 'Greasy Pizza Box', type: 'trash' },
+        { emoji: '🥤', name: 'Plastic Bottle', type: 'recycle' },
+        { emoji: '🍂', name: 'Dead Leaves', type: 'compost' },
+        { emoji: '🥫', name: 'Aluminum Can', type: 'recycle' },
+        { emoji: '🛍️', name: 'Plastic Bag', type: 'trash' },
+        { emoji: '🍌', name: 'Banana Peel', type: 'compost' }
+    ];
+    
+    let currentItem = null;
+    let score = 0;
+    const targetScore = 5;
+    
+    const itemDisplay = document.getElementById('item-display');
+    const itemNameDisplay = document.getElementById('item-name');
+    const bins = document.getElementById('bins');
+    const startBtn = document.getElementById('start-btn');
+    const scoreDisplay = document.getElementById('score-display');
+    const rewardForm = document.getElementById('reward-form');
+    
+    function getRandomItem() {
+        return items[Math.floor(Math.random() * items.length)];
+    }
+    
+    function nextTurn() {
+        itemDisplay.style.transform = 'scale(0)';
+        setTimeout(() => {
+            currentItem = getRandomItem();
+            itemDisplay.textContent = currentItem.emoji;
+            itemNameDisplay.textContent = currentItem.name;
+            itemDisplay.style.transform = 'scale(1)';
+        }, 200);
+    }
+    
+    startBtn.addEventListener('click', () => {
+        score = 0;
+        scoreDisplay.textContent = `Score: ${score} / ${targetScore}`;
+        startBtn.style.display = 'none';
+        bins.style.display = 'flex';
+        nextTurn();
+    });
+    
+    document.querySelectorAll('.bin-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const selectedType = e.target.getAttribute('data-type');
+            if(selectedType === currentItem.type) {
+                // Correct
+                score++;
+                scoreDisplay.textContent = `Score: ${score} / ${targetScore}`;
+                itemDisplay.style.transform = 'scale(1.5)';
+                itemDisplay.style.color = '#10b981';
+                
+                if(score >= targetScore) {
+                    setTimeout(() => {
+                        bins.style.display = 'none';
+                        itemDisplay.textContent = '🎉';
+                        itemNameDisplay.textContent = 'You did it! True Waste Warrior!';
+                        document.getElementById('reward-link').style.display = 'block';
+                    }, 500);
+                } else {
+                    setTimeout(nextTurn, 500);
+                }
+            } else {
+                // Wrong
+                itemDisplay.style.transform = 'translate(-10px, 0)';
+                setTimeout(() => itemDisplay.style.transform = 'translate(10px, 0)', 100);
+                setTimeout(() => itemDisplay.style.transform = 'translate(0, 0)', 200);
+            }
+        });
+    });
+</script>
+{% endblock %}

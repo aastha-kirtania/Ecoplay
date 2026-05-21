@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="text-align: center; margin-top: 4rem;">
+    <h1 style="font-size: 4rem; margin-bottom: 1rem;">Level Up Your Environmental Impact</h1>
+    <p style="font-size: 1.2rem; color: var(--text-dim); max-width: 600px; margin: 0 auto 2rem auto;">
+        Join thousands of students turning eco-friendly habits into real-world change. Complete lessons, conquer challenges, and earn points for your school!
+    </p>
+    <div>
+        <a href="{% url 'register' %}" class="btn" style="font-size: 1.2rem; padding: 1rem 2.5rem;">Join the Movement</a>
+        <a href="{% url 'login' %}" class="btn btn-secondary" style="font-size: 1.2rem; padding: 1rem 2.5rem; margin-left: 1rem;">Sign In</a>
+    </div>
+</div>
+{% endblock %}

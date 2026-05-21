@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; text-align: center;">
+    <h2 style="color: var(--primary); margin-bottom: 1rem;">Eco Quiz Master</h2>
+    <p style="color: var(--text-dim); margin-bottom: 2rem;">Answer 3 random environmental trivia questions correctly!</p>
+    
+    <div class="card" id="game-container" style="min-height: 400px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative;">
+        <button id="start-btn" class="btn" style="font-size: 1.5rem; padding: 1rem 3rem;">Start Quiz</button>
+        
+        <div id="quiz-area" style="display: none; width: 100%;">
+            <h3 id="question-text" style="margin-bottom: 2rem; font-size: 1.5rem;"></h3>
+            <div id="options-area" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+        </div>
+
+        <a id="reward-link" href="{% url 'eco_quiz_master_reward' %}" class="btn" style="display: none; background: var(--accent); color: white; font-size: 1.5rem; padding: 1rem 3rem; margin-top: 2rem; position: relative; z-index: 100;">Claim 30 Points!</a>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "What is the most common type of debris found in the ocean?", opts: ["Plastic", "Glass", "Metal", "Paper"], ans: "Plastic" },
+        { q: "How much of Earth's water is fresh and accessible?", opts: ["1%", "10%", "50%", "3%"], ans: "1%" },
+        { q: "Which gas is primarily responsible for global warming?", opts: ["Carbon Dioxide", "Oxygen", "Helium", "Nitrogen"], ans: "Carbon Dioxide" },
+        { q: "What is the largest rainforest in the world?", opts: ["Amazon", "Congo", "Daintree", "Tongass"], ans: "Amazon" },
+        { q: "Which of these is a renewable energy source?", opts: ["Solar", "Coal", "Natural Gas", "Oil"], ans: "Solar" }
+    ];
+    
+    let currentQ = 0;
+    let score = 0;
+    
+    const startBtn = document.getElementById('start-btn');
+    const quizArea = document.getElementById('quiz-area');
+    const questionText = document.getElementById('question-text');
+    const optionsArea = document.getElementById('options-area');
+    const rewardLink = document.getElementById('reward-link');
+    
+    // Shuffle array
+    const shuffledQuestions = questions.sort(() => 0.5 - Math.random()).slice(0, 3);
+    
+    function loadQuestion() {
+        if(currentQ >= shuffledQuestions.length) {
+            quizArea.innerHTML = '<h2 style="color:var(--primary); margin-top: 2rem;">Quiz Complete!</h2>';
+            if(score === 3) {
+                rewardLink.style.display = 'block';
+            } else {
+                quizArea.innerHTML += `<p>You got ${score}/3. Better luck next time!</p><a href="" class="btn" style="margin-top: 1rem;">Retry</a>`;
+            }
+            return;
+        }
+        
+        const qData = shuffledQuestions[currentQ];
+        questionText.textContent = qData.q;
+        optionsArea.innerHTML = '';
+        
+        qData.opts.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-secondary';
+            btn.textContent = opt;
+            btn.onclick = () => {
+                if(opt === qData.ans) {
+                    score++;
+                }
+                currentQ++;
+                loadQuestion();
+            };
+            optionsArea.appendChild(btn);
+        });
+    }
+    
+    startBtn.addEventListener('click', () => {
+        startBtn.style.display = 'none';
+        quizArea.style.display = 'block';
+        loadQuestion();
+    });
+</script>
+{% endblock %}

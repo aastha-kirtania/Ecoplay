@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto; text-align: center;">
+    <h2 class="page-title" style="margin-bottom: 1rem;">🌊 Ocean Cleanup</h2>
+    <p style="color: var(--text-dim); margin-bottom: 2rem;">Move your mouse left and right to catch the falling plastic and trash! Avoid the fish.</p>
+
+    <div id="game-container" style="position: relative; width: 100%; height: 400px; background: linear-gradient(#0ea5e9, #0369a1); border-radius: 16px; overflow: hidden; cursor: none;">
+        <div id="score-display" style="position: absolute; top: 10px; left: 20px; font-size: 1.5rem; font-weight: 800; color: white;">Score: 0 / 10</div>
+        <div id="time-display" style="position: absolute; top: 10px; right: 20px; font-size: 1.5rem; font-weight: 800; color: white;">Time: 30s</div>
+        
+        <div id="net" style="position: absolute; bottom: 20px; left: 50%; width: 80px; height: 40px; font-size: 3rem; transform: translateX(-50%); display: flex; justify-content: center; align-items: center; pointer-events: none;">
+            🛒
+        </div>
+
+        <div id="start-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; flex-direction: column; justify-content: center; align-items: center; color: white;">
+            <h3 style="font-size: 2rem; margin-bottom: 1rem; color:white;">Ready to clean the ocean?</h3>
+            <button id="start-btn" class="btn">Start Game</button>
+        </div>
+
+        <div id="end-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; flex-direction: column; justify-content: center; align-items: center; color: white;">
+            <h3 id="end-msg" style="font-size: 2rem; margin-bottom: 1rem; color:white;">Game Over</h3>
+            <form action="{% url 'ocean_cleanup_reward' %}" method="post" id="reward-form" style="display: none;">
+                {% csrf_token %}
+                <button type="submit" class="btn">Claim Reward (+40 pts)</button>
+            </form>
+            <button id="retry-btn" class="btn btn-secondary" style="margin-top: 1rem; background: transparent; border: 2px solid white; color: white;">Try Again</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const container = document.getElementById('game-container');
+    const net = document.getElementById('net');
+    const scoreDisplay = document.getElementById('score-display');
+    const timeDisplay = document.getElementById('time-display');
+    const startOverlay = document.getElementById('start-overlay');
+    const endOverlay = document.getElementById('end-overlay');
+    const endMsg = document.getElementById('end-msg');
+    const rewardForm = document.getElementById('reward-form');
+    
+    let isPlaying = false;
+    let score = 0;
+    let timeLeft = 30;
+    let items = [];
+    let gameLoop;
+    let spawnInterval;
+    let timerInterval;
+
+    const trashIcons = ['🍼', '🛢️', '🥤'];
+    const fishIcons = ['🐟', '🐢', '🐡'];
+
+    container.addEventListener('mousemove', (e) => {
+        if (!isPlaying) return;
+        const rect = container.getBoundingClientRect();
+        let x = e.clientX - rect.left;
+        if (x < 40) x = 40;
+        if (x > rect.width - 40) x = rect.width - 40;
+        net.style.left = `${x}px`;
+    });
+
+    document.getElementById('start-btn').addEventListener('click', startGame);
+    document.getElementById('retry-btn').addEventListener('click', startGame);
+
+    function startGame() {
+        isPlaying = true;
+        score = 0;
+        timeLeft = 30;
+        items.forEach(item => item.el.remove());
+        items = [];
+        
+        scoreDisplay.innerText = `Score: ${score} / 10`;
+        timeDisplay.innerText = `Time: ${timeLeft}s`;
+        
+        startOverlay.style.display = 'none';
+        endOverlay.style.display = 'none';
+        rewardForm.style.display = 'none';
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            timeDisplay.innerText = `Time: ${timeLeft}s`;
+            if (timeLeft <= 0 || score >= 10) {
+                endGame();
+            }
+        }, 1000);
+
+        spawnInterval = setInterval(spawnItem, 800);
+        gameLoop = requestAnimationFrame(updateGame);
+    }
+
+    function spawnItem() {
+        const isTrash = Math.random() > 0.4;
+        const emojis = isTrash ? trashIcons : fishIcons;
+        const icon = emojis[Math.floor(Math.random() * emojis.length)];
+        
+        const el = document.createElement('div');
+        el.innerText = icon;
+        el.style.position = 'absolute';
+        el.style.fontSize = '2rem';
+        el.style.left = `${Math.random() * (container.clientWidth - 40)}px`;
+        el.style.top = '-40px';
+        container.appendChild(el);
+
+        items.push({
+            el: el,
+            y: -40,
+            speed: 2 + Math.random() * 3,
+            isTrash: isTrash
+        });
+    }
+
+    function updateGame() {
+        if (!isPlaying) return;
+
+        const netRect = net.getBoundingClientRect();
+        const containerRect = container.getBoundingClientRect();
+        const netX = netRect.left - containerRect.left + netRect.width/2;
+
+        for (let i = items.length - 1; i >= 0; i--) {
+            const item = items[i];
+            item.y += item.speed;
+            item.el.style.top = `${item.y}px`;
+
+            // Check collision
+            const itemX = parseFloat(item.el.style.left) + 20; // approximate center
+            if (item.y > container.clientHeight - 60 && item.y < container.clientHeight - 10) {
+                if (Math.abs(itemX - netX) < 40) {
+                    if (item.isTrash) {
+                        score++;
+                    } else {
+                        score = Math.max(0, score - 1);
+                    }
+                    scoreDisplay.innerText = `Score: ${score} / 10`;
+                    item.el.remove();
+                    items.splice(i, 1);
+                    continue;
+                }
+            }
+
+            if (item.y > container.clientHeight) {
+                item.el.remove();
+                items.splice(i, 1);
+            }
+        }
+
+        if (score >= 10) {
+            endGame();
+        } else {
+            gameLoop = requestAnimationFrame(updateGame);
+        }
+    }
+
+    function endGame() {
+        isPlaying = false;
+        clearInterval(timerInterval);
+        clearInterval(spawnInterval);
+        cancelAnimationFrame(gameLoop);
+
+        endOverlay.style.display = 'flex';
+        container.style.cursor = 'default';
+
+        if (score >= 10) {
+            endMsg.innerText = "Ocean Cleared!";
+            rewardForm.style.display = 'block';
+            document.getElementById('retry-btn').style.display = 'none';
+        } else {
+            endMsg.innerText = `Time's Up! You caught ${score} trash items.`;
+            document.getElementById('retry-btn').style.display = 'block';
+        }
+    }
+</script>
+{% endblock %}

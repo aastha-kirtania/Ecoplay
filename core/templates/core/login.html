@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 2rem auto;">
+    <h2 style="text-align:center; color: var(--primary);">Welcome Back</h2>
+    <form method="post">
+        {% csrf_token %}
+        <label for="username">Username:</label>
+        <input type="text" name="username" id="username" required>
+        <label for="password">Password:</label>
+        <input type="password" name="password" id="password" required>
+        <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">Login</button>
+    </form>
+    <p style="text-align: center; margin-top: 1.5rem; color: var(--text-dim);">
+        Don't have an account? <a href="{% url 'register' %}" style="color: var(--secondary);">Register here</a>.
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>Teacher Dashboard - {{ user.school_name }}</h2>
+</div>
+
+<div class="grid">
+    <div class="card" style="grid-column: 1 / -1;">
+        <h3 style="margin-bottom: 1.5rem;">Pending Challenge Submissions</h3>
+        {% if submissions %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--border);">
+                            <th style="padding: 1rem; color: var(--text-dim);">Student</th>
+                            <th style="padding: 1rem; color: var(--text-dim);">Challenge</th>
+                            <th style="padding: 1rem; color: var(--text-dim);">Proof</th>
+                            <th style="padding: 1rem; color: var(--text-dim);">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sub in submissions %}
+                            <tr style="border-bottom: 1px solid var(--border);">
+                                <td style="padding: 1rem; font-weight: 600;">{{ sub.user.username }}</td>
+                                <td style="padding: 1rem; color: var(--primary);">{{ sub.challenge.title }}<br><span style="font-size: 0.8rem; color:var(--text-dim);">Reward: {{ sub.challenge.points_reward }} pts</span></td>
+                                <td style="padding: 1rem;">
+                                    {% if sub.proof_text %}
+                                        <p style="font-size: 0.9rem; max-width: 300px;">"{{ sub.proof_text }}"</p>
+                                    {% endif %}
+                                    {% if sub.proof_image %}
+                                        <a href="{{ sub.proof_image.url }}" target="_blank" style="color: var(--secondary); font-size: 0.9rem;">View Image</a>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 1rem;">
+                                    <form method="post" action="{% url 'handle_submission' sub.id 'approve' %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Approve</button>
+                                    </form>
+                                    <form method="post" action="{% url 'handle_submission' sub.id 'reject' %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Reject</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color: var(--text-dim); text-align: center; padding: 2rem;">No pending submissions right now.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

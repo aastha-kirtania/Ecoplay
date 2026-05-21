@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>Welcome, {{ user.username }}! 🌱</h2>
+    <div class="points-display">
+        {{ user.eco_points }} Eco-Points
+    </div>
+</div>
+
+<div class="grid" style="grid-template-columns: 2fr 1fr;">
+    
+    <!-- Left Column -->
+    <div>
+        <!-- Badges Section -->
+        <h3 style="margin-bottom: 1rem; color: var(--secondary);">Your Achievements</h3>
+        <div class="card" style="margin-bottom: 2rem;">
+            {% if badges %}
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    {% for ub in badges %}
+                        <div style="text-align: center; border: 1px solid var(--border); padding: 1rem; border-radius: 12px; min-width: 100px;">
+                            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🏆</div>
+                            <div style="font-size: 0.9rem; font-weight: 600; color: var(--primary);">{{ ub.badge.name }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: var(--text-dim);">No badges yet. Start learning and completing challenges to earn them!</p>
+            {% endif %}
+        </div>
+
+        <!-- Recent Activity Section -->
+        <h3 style="margin-bottom: 1rem;">Recent Submissions</h3>
+        <div class="card">
+            {% if submissions %}
+                <ul style="list-style: none;">
+                    {% for sub in submissions %}
+                        <li style="padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong style="display: block; margin-bottom: 0.3rem;">{{ sub.challenge.title }}</strong>
+                                <span style="font-size: 0.85rem; color: var(--text-dim);">{{ sub.submitted_at|date }}</span>
+                            </div>
+                            {% if sub.status == 'approved' %}
+                                <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--primary);">Approved</span>
+                            {% elif sub.status == 'rejected' %}
+                                <span class="badge" style="background: rgba(239, 68, 68, 0.2); color: #ef4444;">Rejected</span>
+                            {% else %}
+                                <span class="badge">Pending</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p style="color: var(--text-dim);">You haven't submitted any challenges yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Column (Leaderboard) -->
+    <div>
+        <h3 style="margin-bottom: 1rem; color: var(--accent);">School Leaderboard</h3>
+        <div class="card" style="padding: 1.5rem;">
+            <p style="font-size: 0.9rem; color: var(--text-dim); margin-bottom: 1rem;">Top eco-warriors at {{ user.school_name|default:"Your School" }}</p>
+            <ol style="padding-left: 1.5rem;">
+                {% for student in leaderboard %}
+                    <li style="margin-bottom: 0.8rem; font-weight: 600; color: {% if student == user %}var(--primary){% else %}inherit{% endif %};">
+                        {{ student.username }} <span style="float: right; color: var(--accent);">{{ student.eco_points }} pts</span>
+                    </li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

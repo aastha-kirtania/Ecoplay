@@ -1,0 +1,326 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap');
+
+:root {
+  --bg-color: #e0f2fe;
+  --surface-color: #ffffff;
+  --primary: #16a34a;
+  --primary-hover: #15803d;
+  --secondary: #0ea5e9;
+  --accent: #f59e0b;
+  --text-light: #1f2937;
+  --text-dim: #4b5563;
+  --shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  --border: #bae6fd;
+  --leaf-color: #4ade80;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, var(--bg-color) 0%, #dcfce7 100%);
+  color: var(--text-light);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-x: hidden;
+}
+
+header {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+header h1 {
+  font-weight: 800;
+  background: linear-gradient(45deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 2rem;
+  letter-spacing: -0.5px;
+}
+
+nav a {
+  color: var(--text-dim);
+  text-decoration: none;
+  margin-left: 1.5rem;
+  font-weight: 800;
+  transition: all 0.3s ease;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+}
+
+nav a:hover {
+  background: rgba(22, 163, 74, 0.15);
+  color: var(--primary);
+}
+
+main {
+  padding: 3rem 2rem;
+  flex-grow: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+h1, h2, h3 {
+  margin-bottom: 1rem;
+}
+
+.page-title {
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+  font-weight: 800;
+}
+
+.card {
+  background: var(--surface-color);
+  border-radius: 24px;
+  padding: 2.5rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow);
+  border-color: var(--primary);
+}
+
+.card h3 {
+  font-size: 1.5rem;
+  color: var(--primary);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary);
+  color: #fff;
+  padding: 0.8rem 1.8rem;
+  border-radius: 16px;
+  text-decoration: none;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 1.1rem;
+  font-family: 'Nunito', sans-serif;
+  gap: 0.5rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.btn:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 2px solid var(--primary);
+  color: var(--primary);
+}
+
+.btn-secondary:hover {
+  background: rgba(22, 163, 74, 0.1);
+  box-shadow: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 2rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  background: rgba(244, 244, 245, 0.1);
+  color: var(--text-light);
+  border-radius: 30px;
+  font-size: 0.9rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.points-display {
+  display: inline-flex;
+  align-items: center;
+  background: var(--primary);
+  padding: 0.5rem 1.2rem;
+  border-radius: 20px;
+  font-weight: 800;
+  color: white;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Forms */
+input, textarea, select {
+  width: 100%;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: #ffffff;
+  border: 2px solid var(--border);
+  color: var(--text-light);
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 1.1rem;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+}
+
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+/* Animated Doodles */
+.doodle-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.doodle {
+  position: absolute;
+  opacity: 0.7;
+}
+
+.doodle-sun {
+  top: -60px;
+  right: -60px;
+  width: 250px;
+  height: 250px;
+  animation: spin 40s linear infinite, pulse 5s ease-in-out infinite alternate;
+  opacity: 0.6;
+}
+
+.doodle-cloud {
+  fill: rgba(255, 255, 255, 0.7);
+  opacity: 0.9;
+}
+
+.cloud-1 {
+  top: 5%;
+  left: -200px;
+  width: 180px;
+  animation: floatCloud 40s linear infinite;
+}
+
+.cloud-2 {
+  top: 15%;
+  left: -150px;
+  width: 120px;
+  animation: floatCloud 50s linear infinite 20s;
+}
+
+.cloud-3 {
+  top: 25%;
+  left: -200px;
+  width: 150px;
+  animation: floatCloud 35s linear infinite 10s;
+}
+
+.doodle-leaf {
+  width: 40px;
+  height: 40px;
+  fill: var(--leaf-color);
+  opacity: 0.5;
+}
+
+.leaf-1 {
+  bottom: 15%;
+  left: 10%;
+  animation: sway 8s ease-in-out infinite;
+}
+
+.leaf-2 {
+  top: 30%;
+  right: 5%;
+  animation: sway 6s ease-in-out infinite 2s;
+  transform: scale(-1, 1);
+}
+
+.leaf-3 {
+  bottom: 30%;
+  right: 15%;
+  animation: sway 7s ease-in-out infinite 1s;
+}
+
+.doodle-butterfly {
+  width: 50px;
+  height: 50px;
+  top: 60%;
+  left: -100px;
+  animation: flyRight 25s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.butterfly-wing {
+  animation: flap 0.15s infinite alternate;
+  transform-origin: center;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.05); }
+}
+
+@keyframes floatCloud {
+  0% { transform: translateX(-10vw); }
+  100% { transform: translateX(110vw); }
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(15deg) translateY(-5px); }
+}
+
+@keyframes flyRight {
+  0% { transform: translate(0, 0) rotate(10deg); }
+  25% { transform: translate(35vw, -15vh) rotate(-10deg); }
+  50% { transform: translate(65vw, 5vh) rotate(15deg); }
+  75% { transform: translate(95vw, -20vh) rotate(-5deg); }
+  100% { transform: translate(125vw, 10vh) rotate(10deg); }
+}
+
+@keyframes flap {
+  0% { transform: scaleY(1); }
+  100% { transform: scaleY(0.3); }
+}

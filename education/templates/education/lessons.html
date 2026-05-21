@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-title">Learning Modules</div>
+<p style="color: var(--text-dim); margin-bottom: 2rem; font-size: 1.1rem;">Explore topics and take quizzes to earn eco-points.</p>
+
+<div class="grid">
+    {% for lesson in lessons %}
+        <div class="card" {% if lesson.id in completed %}style="border-color: var(--primary);"{% endif %}>
+            <h3>{{ lesson.title }}</h3>
+            <p style="color: var(--text-dim); margin-top: 0.5rem; flex-grow: 1;">Reward: {{ lesson.points_awarded }} pts</p>
+            
+            <div style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                <a href="{% url 'lesson_detail' lesson.id %}" class="btn {% if lesson.id in completed %}btn-secondary{% endif %}" style="width: 100%;">
+                    {% if lesson.id in completed %}Review Lesson{% else %}Start Lesson{% endif %}
+                </a>
+            </div>
+            {% if lesson.id in completed %}
+                <div style="position: absolute; top: 1rem; right: 1rem; color: var(--primary); font-size: 1.5rem;">✅</div>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p style="color: var(--text-dim);">No lessons available right now.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+    <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
+        <h2>Quiz: {{ lesson.title }}</h2>
+        <p style="color: var(--text-dim);">Answer all questions correctly to earn your {{ lesson.points_awarded }} points!</p>
+    </div>
+    
+    {% if quizzes %}
+        <form method="post">
+            {% csrf_token %}
+            {% for quiz in quizzes %}
+                <div style="margin-bottom: 2.5rem; background: rgba(0,0,0,0.2); padding: 1.5rem; border-radius: 12px;">
+                    <h3 style="margin-bottom: 1rem; font-size: 1.2rem;">{{ forloop.counter }}. {{ quiz.question }}</h3>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-light); font-weight: 400;">
+                            <input type="radio" name="quiz_{{ quiz.id }}" value="1" required style="width: auto; margin:0;">
+                            {{ quiz.option_1 }}
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-light); font-weight: 400;">
+                            <input type="radio" name="quiz_{{ quiz.id }}" value="2" required style="width: auto; margin:0;">
+                            {{ quiz.option_2 }}
+                        </label>
+                        {% if quiz.option_3 %}
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-light); font-weight: 400;">
+                            <input type="radio" name="quiz_{{ quiz.id }}" value="3" required style="width: auto; margin:0;">
+                            {{ quiz.option_3 }}
+                        </label>
+                        {% endif %}
+                        {% if quiz.option_4 %}
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-light); font-weight: 400;">
+                            <input type="radio" name="quiz_{{ quiz.id }}" value="4" required style="width: auto; margin:0;">
+                            {{ quiz.option_4 }}
+                        </label>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn" style="width: 100%; font-size: 1.1rem; padding: 1rem;">Submit Quiz</button>
+        </form>
+    {% else %}
+        <p>No questions available for this lesson yet.</p>
+        <a href="{% url 'lessons_list' %}" class="btn">Back to Lessons</a>
+    {% endif %}
+</div>
+{% endblock %}
